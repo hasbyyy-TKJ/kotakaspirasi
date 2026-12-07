@@ -1,0 +1,38 @@
+{
+  "id": "./",
+  "name": "SMK WIRASABA — Suara untuk Acara Sekolah",
+  "short_name": "SMK WIRASABA",
+  "description": "Ruang aspirasi siswa untuk menilai acara sekolah. Satu NIS, satu suara. Hasil langsung terlihat dan data rapi untuk panitia.",
+  "lang": "id",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4efe3",
+  "theme_color": "#111a2b",
+  "categories": [
+    "education",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "assets/logo.png",
+      "sizes": "371x371",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

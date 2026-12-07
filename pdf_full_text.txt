@@ -1,0 +1,1897 @@
+===== HALAMAN 11 =====
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode &
+Deployment
+Web Aspirasi Voting Siswa — Dokumentasi & Kode Lengkap
+Ringkasan
+Sistem voting aspirasi berbasis 
+Google Apps Script Web App + Google Sheets
+ sebagai database. Murid membuka
+satu link, memasukkan password 
+123456
+, mengisi 
+NIS, Nama, Kelas
+, lalu memilih 
+Bagus / Biasa aja / Kurang
+bagus
+ untuk acara yang sedang aktif. Admin masuk dengan password 
+2627oska
+ dan mendapat kontrol penuh:
+membuat acara baru tiap ada acara sekolah, mengganti nama acara, mengaktifkan/mengarsipkan, melihat persentase
+real-time, melihat daftar pemilih, reset suara, dan mengunduh seluruh data sebagai ﬁle Excel 
+.xlsx
+.
+Angka kunci: 
+3 pilihan suara
+, 
+1 suara per NIS per acara
+ (dikunci server), 
+4 sheet database
+ (
+DATA_SISWA
+, 
+ACARA
+,
+VOTING
+, 
+REKAP
+), 
+1 link untuk semua murid
+, 
+0 biaya hosting
+. Spreadsheet target: 
+1h6mGxYFARK4H4vKAt-
+78wEmomqDtUJniPII5Z54keRQ
+ (DATA BASE SISWA WB).
+Catatan penting dari pengecekan ﬁle Anda: spreadsheet itu saat ini 
+masih kosong
+ (hanya 
+Sheet1
+ tanpa baris data).
+Karena itu fungsi 
+setupSpreadsheet()
+ di bawah akan 
+membuat sendiri seluruh struktur tabel dan header
+,
+mengisi acara pertama "Aspirasi Acara Sekolah", dan sistem dijalankan dalam mode 
+auto-registrasi
+: murid yang NIS-
+nya belum terdaftar akan otomatis tercatat ke 
+DATA_SISWA
+ saat pertama kali voting. Begitu Anda menempel daftar
+murid resmi ke 
+DATA_SISWA
+, cukup ubah satu baris konﬁgurasi (
+VALIDASI_NIS: true
+) agar hanya NIS terdaftar yang
+boleh memilih.
+1. Arsitektur Sistem
+Lapisan
+Teknologi
+Fungsi
+Tampilan
+(frontend)
+HTML + CSS + JS satu ﬁle
+(
+Index.html
+)
+Login, form identitas, tombol voting, graﬁk persentase, dashboard admin.
+Mobile-ﬁrst.
+Jembatan
+google.script.run
+Memanggil fungsi server dari browser murid tanpa perlu login Google.
+Logika
+(backend)
+Google Apps Script (
+Code.gs
+)
+Veriﬁkasi password, token sesi bertanda tangan HMAC, anti-voting-ganda,
+tulis baris ke sheet, hitung persentase.
+Database
+Google Sheets
+Penyimpanan permanen: siswa, acara, tiap suara, rekap.
+Ekspor
+Sheets export API (
+format=xlsx
+)
+Unduh seluruh database jadi ﬁle Excel asli.
+Alur satu suara: 
+HP murid → google.script.run → Apps Script (cek token + cek duplikat + LockService) →
+VOTING.appendRow()
+ → Sheets → rekap & persentase dikirim balik ke HP
+.
+2. Struktur Database di Spreadsheet
+Dibuat otomatis oleh 
+setupSpreadsheet()
+.
+Sheet 
+DATA_SISWA
+NIS
+Nama
+Kelas
+Terdaftar
+2024001
+Contoh Nama
+XI RPL 1
+2026-12-04 09:20
+Infinall
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Page 
+1
+ of 
+19
+
+===== HALAMAN 12 =====
+Sheet 
+ACARA
+ID_Acara
+Nama_Acara
+Tanggal_Dibuat
+Status
+Catatan
+ACARA-001
+Aspirasi Acara Sekolah
+2026-12-04
+AKTIF
+Acara pertama saat web diluncurkan
+Status hanya ada dua: 
+AKTIF
+ (yang tampil di HP murid, maksimal satu) dan 
+ARSIP
+.
+Sheet 
+VOTING
+ — inti database
+Timestamp
+ID_Acara
+Nama_Acara
+NIS
+Nama
+Kelas
+Pilihan
+Skor
+Device_ID
+Kunci
+2026-12-04
+09:31
+ACARA-
+001
+Aspirasi Acara
+Sekolah
+2024001
+Contoh
+Nama
+XI RPL
+1
+Bagus
+3
+dv-9f2a...
+ACARA-
+001#2024001
+Kolom 
+Skor
+ (Bagus=3, Biasa aja=2, Kurang bagus=1) memudahkan hitung rata-rata kepuasan. Kolom 
+Kunci
+ adalah
+kunci unik anti-duplikat.
+Sheet 
+REKAP
+ID_Acara
+Nama_Acara
+Total_Suara
+Bagus
+Biasa
+aja
+Kurang
+bagus
+%Bagus
+%Biasa
+%Kurang
+Rata_Skor
+Update
+Diperbarui otomatis tiap admin membuka dashboard dan tiap acara baru diaktifkan.
+3. Kode Backend — ﬁle 
+Code.gs
+Salin 
+seluruh
+ blok ini menggantikan isi 
+Code.gs
+.
+Infinall
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Page 
+2
+ of 
+19
+
+===== HALAMAN 14 =====
+/*************************************************************
+ 
+* WEB ASPIRASI VOTING SISWA  —  BACKEND
+ 
+* Spreadsheet: DATA BASE SISWA WB
+ 
+*************************************************************/
+const CFG = {
+  
+SPREADSHEET_ID : '1h6mGxYFARK4H4vKAt-78wEmomqDtUJniPII5Z54keRQ',
+  
+PASS_ADMIN     : '2627oska',
+  
+PASS_USER      : '123456',
+  
+SECRET         : 'oska-aspirasi-2627-kunci-rahasia',   // ganti bebas, jangan dibagikan
+  
+ACARA_PERTAMA  : 'Aspirasi Acara Sekolah',
+  
+VALIDASI_NIS   : false,   // false = auto-registrasi; true = hanya NIS di DATA_SISWA
+  
+SESI_JAM       : 8        // masa berlaku token login (jam)
+};
+const SH = { SISWA:'DATA_SISWA', ACARA:'ACARA', VOTE:'VOTING', REKAP:'REKAP' };
+const PILIHAN = {
+  
+'Bagus'        : 3,
+  
+'Biasa aja'    : 2,
+  
+'Kurang bagus' : 1
+};
+/* ---------- WEB APP ENTRY ---------- */
+function doGet() {
+  
+return HtmlService.createHtmlOutputFromFile('Index')
+    
+.setTitle('Aspirasi Siswa')
+    
+.addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover')
+    
+.setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+/* ---------- UTIL SHEET ---------- */
+function ss_() {
+  
+return SpreadsheetApp.openById(CFG.SPREADSHEET_ID);
+}
+function sheet_(nama, header) {
+  
+const ss = ss_();
+  
+let sh = ss.getSheetByName(nama);
+  
+if (!sh) {
+    
+sh = ss.insertSheet(nama);
+    
+sh.getRange(1, 1, 1, header.length).setValues([header])
+      
+.setFontWeight('bold').setBackground('#0f172a').setFontColor('#ffffff');
+    
+sh.setFrozenRows(1);
+    
+sh.setColumnWidths(1, header.length, 150);
+  
+}
+  
+return sh;
+}
+/**
+ 
+* JALANKAN SEKALI SETELAH MENEMPEL KODE.
+ 
+* Membuat semua sheet, header, dan acara pertama.
+JAVASCRIPT
+Infinall
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Page 
+3
+ of 
+19
+
+===== HALAMAN 16 =====
+ 
+*/
+function setupSpreadsheet() {
+  
+const ss = ss_();
+  
+sheet_(SH.SISWA, ['NIS', 'Nama', 'Kelas', 'Terdaftar']);
+  
+const acara = sheet_(SH.ACARA, ['ID_Acara', 'Nama_Acara', 'Tanggal_Dibuat', 'Status', 'Catatan']);
+  
+sheet_(SH.VOTE, ['Timestamp','ID_Acara','Nama_Acara','NIS','Nama','Kelas','Pilihan','Skor','Device_ID','Kunci']);
+  
+sheet_(SH.REKAP, ['ID_Acara','Nama_Acara','Total_Suara','Bagus','Biasa aja','Kurang bagus',
+                    
+'%Bagus','%Biasa','%Kurang','Rata_Skor','Update']);
+  
+if (acara.getLastRow() < 2) {
+    
+acara.appendRow(['ACARA-001', CFG.ACARA_PERTAMA, new Date(), 'AKTIF',
+                     
+'Acara pertama saat web diluncurkan']);
+  
+}
+  
+const s1 = ss.getSheetByName('Sheet1');
+  
+if (s1 && s1.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(s1);
+  
+tulisRekap_();
+  
+return 'Setup selesai. Lanjut ke Deploy.';
+}
+/* ---------- TOKEN SESI ---------- */
+function buatToken_(role) {
+  
+const exp = Date.now() + CFG.SESI_JAM * 3600 * 1000;
+  
+const body = role + '|' + exp;
+  
+const sig = Utilities.base64EncodeWebSafe(
+    
+Utilities.computeHmacSha256Signature(body, CFG.SECRET));
+  
+return body + '|' + sig;
+}
+function cekToken_(token, roleWajib) {
+  
+if (!token) throw new Error('Sesi habis, silakan login ulang.');
+  
+const p = String(token).split('|');
+  
+if (p.length !== 3) throw new Error('Sesi tidak valid.');
+  
+const body = p[0] + '|' + p[1];
+  
+const sig = Utilities.base64EncodeWebSafe(
+    
+Utilities.computeHmacSha256Signature(body, CFG.SECRET));
+  
+if (sig !== p[2]) throw new Error('Sesi tidak valid.');
+  
+if (Date.now() > Number(p[1])) throw new Error('Sesi habis, login ulang.');
+  
+if (roleWajib === 'admin' && p[0] !== 'admin') throw new Error('Akses khusus admin.');
+  
+return p[0];
+}
+/* ---------- LOGIN ---------- */
+function login(pass) {
+  
+const p = String(pass || '').trim();
+  
+if (p === CFG.PASS_ADMIN) {
+    
+return { ok: true, role: 'admin', token: buatToken_('admin'), acara: acaraAktif_() };
+  
+}
+  
+if (p === CFG.PASS_USER) {
+    
+return { ok: true, role: 'user', token: buatToken_('user'), acara: acaraAktif_() };
+  
+}
+Infinall
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Page 
+4
+ of 
+19
+
+===== HALAMAN 18 =====
+  
+return { ok: false, pesan: 'Password salah.' };
+}
+/* ---------- ACARA ---------- */
+function acaraAktif_() {
+  
+const sh = sheet_(SH.ACARA, ['ID_Acara','Nama_Acara','Tanggal_Dibuat','Status','Catatan']);
+  
+const d = sh.getDataRange().getValues();
+  
+for (let i = 1; i < d.length; i++) {
+    
+if (String(d[i][3]).toUpperCase() === 'AKTIF') {
+      
+return { id: String(d[i][0]), nama: String(d[i][1]) };
+    
+}
+  
+}
+  
+return null;
+}
+function getAcaraAktif(token) {
+  
+cekToken_(token);
+  
+const a = acaraAktif_();
+  
+if (!a) return { ok: false, pesan: 'Belum ada acara aktif. Hubungi admin.' };
+  
+return { ok: true, acara: a, hasil: hitung_(a.id) };
+}
+/* ---------- HITUNG PERSENTASE ---------- */
+function hitung_(idAcara) {
+  
+const sh = sheet_(SH.VOTE, []);
+  
+const n = sh.getLastRow();
+  
+const hasil = { total: 0, 'Bagus': 0, 'Biasa aja': 0, 'Kurang bagus': 0,
+                  
+pct: { 'Bagus': 0, 'Biasa aja': 0, 'Kurang bagus': 0 }, rata: 0 };
+  
+if (n < 2) return hasil;
+  
+const data = sh.getRange(2, 2, n - 1, 7).getValues();  // B..H
+  
+let skor = 0;
+  
+data.forEach(function (r) {
+    
+if (String(r[0]) !== String(idAcara)) return;
+    
+const pil = String(r[5]);
+    
+if (hasil[pil] === undefined) return;
+    
+hasil[pil]++;
+    
+hasil.total++;
+    
+skor += Number(r[6]) || 0;
+  
+});
+  
+if (hasil.total > 0) {
+    
+Object.keys(hasil.pct).forEach(function (k) {
+      
+hasil.pct[k] = Math.round((hasil[k] / hasil.total) * 1000) / 10;
+    
+});
+    
+hasil.rata = Math.round((skor / hasil.total) * 100) / 100;
+  
+}
+  
+return hasil;
+}
+function tulisRekap_() {
+  
+const acara = sheet_(SH.ACARA, []).getDataRange().getValues();
+Infinall
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Page 
+5
+ of 
+19
+
+===== HALAMAN 20 =====
+  
+const rk = sheet_(SH.REKAP, ['ID_Acara','Nama_Acara','Total_Suara','Bagus','Biasa aja',
+    
+'Kurang bagus','%Bagus','%Biasa','%Kurang','Rata_Skor','Update']);
+  
+if (rk.getLastRow() > 1) rk.getRange(2, 1, rk.getLastRow() - 1, 11).clearContent();
+  
+const baris = [];
+  
+for (let i = 1; i < acara.length; i++) {
+    
+const id = String(acara[i][0]);
+    
+if (!id) continue;
+    
+const h = hitung_(id);
+    
+baris.push([id, acara[i][1], h.total, h['Bagus'], h['Biasa aja'], h['Kurang bagus'],
+                
+h.pct['Bagus'] + '%', h.pct['Biasa aja'] + '%', h.pct['Kurang bagus'] + '%',
+                
+h.rata, new Date()]);
+  
+}
+  
+if (baris.length) rk.getRange(2, 1, baris.length, 11).setValues(baris);
+}
+/* ---------- CEK & KIRIM VOTE ---------- */
+function cekSudahVote(token, nis, idAcara) {
+  
+cekToken_(token);
+  
+return { sudah: sudahVote_(idAcara, nis) };
+}
+function sudahVote_(idAcara, nis) {
+  
+const sh = sheet_(SH.VOTE, []);
+  
+const n = sh.getLastRow();
+  
+if (n < 2) return false;
+  
+const kunci = String(idAcara) + '#' + String(nis).trim().toLowerCase();
+  
+const kol = sh.getRange(2, 10, n - 1, 1).getValues();   // kolom J = Kunci
+  
+for (let i = 0; i < kol.length; i++) {
+    
+if (String(kol[i][0]).toLowerCase() === kunci) return true;
+  
+}
+  
+return false;
+}
+function kirimVote(token, data) {
+  
+cekToken_(token);
+  
+const lock = LockService.getScriptLock();
+  
+lock.waitLock(25000);
+  
+try {
+    
+const nis   = String(data.nis   || '').trim();
+    
+const nama  = String(data.nama  || '').trim();
+    
+const kelas = String(data.kelas || '').trim().toUpperCase();
+    
+const pil   = String(data.pilihan || '').trim();
+    
+if (nis.length < 3)   return { ok: false, pesan: 'NIS minimal 3 karakter.' };
+    
+if (nama.length < 3)  return { ok: false, pesan: 'Nama lengkap wajib diisi.' };
+    
+if (!kelas)           return { ok: false, pesan: 'Kelas wajib diisi.' };
+    
+if (PILIHAN[pil] === undefined) return { ok: false, pesan: 'Pilihan tidak valid.' };
+    
+const acara = acaraAktif_();
+    
+if (!acara) return { ok: false, pesan: 'Belum ada acara aktif.' };
+    
+// validasi / registrasi siswa
+Infinall
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Page 
+6
+ of 
+19
+
+===== HALAMAN 22 =====
+    
+const shS = sheet_(SH.SISWA, ['NIS','Nama','Kelas','Terdaftar']);
+    
+const siswa = shS.getLastRow() > 1
+      
+? shS.getRange(2, 1, shS.getLastRow() - 1, 3).getValues() : [];
+    
+let ketemu = null;
+    
+siswa.forEach(function (r) {
+      
+if (String(r[0]).trim().toLowerCase() === nis.toLowerCase()) ketemu = r;
+    
+});
+    
+if (!ketemu) {
+      
+if (CFG.VALIDASI_NIS) {
+        
+return { ok: false, pesan: 'NIS tidak terdaftar. Hubungi admin.' };
+      
+}
+      
+shS.appendRow([nis, nama, kelas, new Date()]);
+    
+}
+    
+if (sudahVote_(acara.id, nis)) {
+      
+return { ok: false, pesan: 'NIS ini sudah memberikan suara untuk acara ini.',
+               
+hasil: hitung_(acara.id), duplikat: true };
+    
+}
+    
+sheet_(SH.VOTE, []).appendRow([
+      
+new Date(), acara.id, acara.nama, nis, nama, kelas, pil, PILIHAN[pil],
+      
+String(data.device || '-'), acara.id + '#' + nis.toLowerCase()
+    
+]);
+    
+return { ok: true, pesan: 'Terima kasih, suaramu tercatat.',
+             
+hasil: hitung_(acara.id), acara: acara };
+  
+} finally {
+    
+lock.releaseLock();
+  
+}
+}
+/* ---------- FUNGSI ADMIN ---------- */
+function adminDashboard(token) {
+  
+cekToken_(token, 'admin');
+  
+tulisRekap_();
+  
+const acara = sheet_(SH.ACARA, []).getDataRange().getValues().slice(1)
+    
+.filter(function (r) { return r[0]; })
+    
+.map(function (r) {
+      
+const h = hitung_(String(r[0]));
+      
+return { id: String(r[0]), nama: String(r[1]),
+               
+tanggal: Utilities.formatDate(new Date(r[2]), Session.getScriptTimeZone(), 'dd MMM yyyy'),
+               
+status: String(r[3]).toUpperCase(), total: h.total, hasil: h };
+    
+}).reverse();
+  
+const shS = sheet_(SH.SISWA, []);
+  
+const shV = sheet_(SH.VOTE, []);
+  
+return {
+    
+ok: true,
+    
+acara: acara,
+    
+totalSiswa: Math.max(shS.getLastRow() - 1, 0),
+    
+totalSuara: Math.max(shV.getLastRow() - 1, 0),
+    
+linkSheet: 'https://docs.google.com/spreadsheets/d/' + CFG.SPREADSHEET_ID + '/edit',
+Infinall
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Page 
+7
+ of 
+19
+
+===== HALAMAN 24 =====
+    
+linkExcel: 'https://docs.google.com/spreadsheets/d/' + CFG.SPREADSHEET_ID + '/export?format=xlsx'
+  
+};
+}
+function adminBuatAcara(token, nama) {
+  
+cekToken_(token, 'admin');
+  
+const n = String(nama || '').trim();
+  
+if (n.length < 3) return { ok: false, pesan: 'Nama acara terlalu pendek.' };
+  
+const sh = sheet_(SH.ACARA, []);
+  
+const d = sh.getDataRange().getValues();
+  
+for (let i = 1; i < d.length; i++) {
+    
+if (String(d[i][3]).toUpperCase() === 'AKTIF') sh.getRange(i + 1, 4).setValue('ARSIP');
+  
+}
+  
+const id = 'ACARA-' + Utilities.formatString('%03d', sh.getLastRow());
+  
+sh.appendRow([id, n, new Date(), 'AKTIF', 'Dibuat lewat dashboard admin']);
+  
+tulisRekap_();
+  
+return { ok: true, pesan: 'Acara "' + n + '" dibuat dan diaktifkan.' };
+}
+function adminAktifkan(token, id) {
+  
+cekToken_(token, 'admin');
+  
+const sh = sheet_(SH.ACARA, []);
+  
+const d = sh.getDataRange().getValues();
+  
+for (let i = 1; i < d.length; i++) {
+    
+sh.getRange(i + 1, 4).setValue(String(d[i][0]) === String(id) ? 'AKTIF' : 'ARSIP');
+  
+}
+  
+return { ok: true, pesan: 'Acara aktif diganti.' };
+}
+function adminUbahNama(token, id, nama) {
+  
+cekToken_(token, 'admin');
+  
+const n = String(nama || '').trim();
+  
+if (n.length < 3) return { ok: false, pesan: 'Nama acara terlalu pendek.' };
+  
+const sh = sheet_(SH.ACARA, []);
+  
+const d = sh.getDataRange().getValues();
+  
+for (let i = 1; i < d.length; i++) {
+    
+if (String(d[i][0]) === String(id)) {
+      
+sh.getRange(i + 1, 2).setValue(n);
+      
+const shV = sheet_(SH.VOTE, []);
+      
+if (shV.getLastRow() > 1) {
+        
+const rng = shV.getRange(2, 2, shV.getLastRow() - 1, 2);
+        
+const v = rng.getValues();
+        
+v.forEach(function (r) { if (String(r[0]) === String(id)) r[1] = n; });
+        
+rng.setValues(v);
+      
+}
+      
+tulisRekap_();
+      
+return { ok: true, pesan: 'Nama acara diperbarui.' };
+    
+}
+  
+}
+  
+return { ok: false, pesan: 'Acara tidak ditemukan.' };
+}
+function adminArsip(token, id) {
+Infinall
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Page 
+8
+ of 
+19
+
+===== HALAMAN 26 =====
+4. Kode Frontend — ﬁle 
+Index.html
+Buat ﬁle HTML baru bernama 
+Index
+ di proyek Apps Script, hapus isi bawaannya, tempel seluruh blok ini.
+  
+cekToken_(token, 'admin');
+  
+const sh = sheet_(SH.ACARA, []);
+  
+const d = sh.getDataRange().getValues();
+  
+for (let i = 1; i < d.length; i++) {
+    
+if (String(d[i][0]) === String(id)) sh.getRange(i + 1, 4).setValue('ARSIP');
+  
+}
+  
+return { ok: true, pesan: 'Acara ditutup (voting dihentikan).' };
+}
+function adminResetVote(token, id) {
+  
+cekToken_(token, 'admin');
+  
+const sh = sheet_(SH.VOTE, []);
+  
+const n = sh.getLastRow();
+  
+if (n < 2) return { ok: true, pesan: 'Tidak ada data untuk dihapus.' };
+  
+const d = sh.getRange(2, 2, n - 1, 1).getValues();
+  
+for (let i = d.length - 1; i >= 0; i--) {
+    
+if (String(d[i][0]) === String(id)) sh.deleteRow(i + 2);
+  
+}
+  
+tulisRekap_();
+  
+return { ok: true, pesan: 'Semua suara acara ini dihapus.' };
+}
+function adminDaftarPemilih(token, id) {
+  
+cekToken_(token, 'admin');
+  
+const sh = sheet_(SH.VOTE, []);
+  
+const n = sh.getLastRow();
+  
+if (n < 2) return { ok: true, rows: [] };
+  
+const d = sh.getRange(2, 1, n - 1, 7).getValues();
+  
+const rows = d.filter(function (r) { return String(r[1]) === String(id); })
+    
+.map(function (r) {
+      
+return {
+        
+waktu: Utilities.formatDate(new Date(r[0]), Session.getScriptTimeZone(), 'dd/MM HH:mm'),
+        
+nis: r[3], nama: r[4], kelas: r[5], pilihan: r[6]
+      
+};
+    
+}).reverse();
+  
+return { ok: true, rows: rows };
+}
+Infinall
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Page 
+9
+ of 
+19
+
+===== HALAMAN 28 =====
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Aspirasi Siswa</title>
+<style>
+  
+:root{
+    
+--bg:#0b1220; --card:#121c2e; --line:#223148; --tx:#e8eef7; --mut:#93a3b8;
+    
+--bagus:#22c55e; --biasa:#f59e0b; --kurang:#ef4444; --pri:#3b82f6;
+  
+}
+  
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  
+html,body{margin:0;padding:0}
+  
+body{
+    
+background:var(--bg); color:var(--tx); font-size:16px;
+    
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    
+padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  
+}
+  
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+  
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+  
+h1{font-size:20px;margin:0 0 4px}
+  
+h2{font-size:17px;margin:0 0 10px}
+  
+p.sub{color:var(--mut);font-size:14px;margin:0 0 14px;line-height:1.5}
+  
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px}
+  
+input,select{
+    
+width:100%;padding:14px;font-size:16px;border-radius:12px;
+    
+border:1px solid var(--line);background:#0e1726;color:var(--tx);outline:none
+  
+}
+  
+input:focus,select:focus{border-color:var(--pri)}
+  
+button{
+    
+width:100%;padding:15px;font-size:16px;font-weight:700;border:0;border-radius:12px;
+    
+background:var(--pri);color:#fff;margin-top:14px;cursor:pointer
+  
+}
+  
+button:active{transform:scale(.99)}
+  
+button.ghost{background:#1b2740;color:var(--tx);border:1px solid var(--line)}
+  
+button.danger{background:#7f1d1d}
+  
+button.sm{width:auto;padding:9px 14px;font-size:14px;margin:6px 6px 0 0}
+  
+.opt{
+    
+display:flex;align-items:center;gap:12px;width:100%;padding:18px;margin-top:12px;
+    
+border-radius:14px;border:2px solid var(--line);background:#0e1726;
+    
+color:var(--tx);font-size:17px;font-weight:700;text-align:left;cursor:pointer
+  
+}
+  
+.opt .emo{font-size:26px}
+  
+.opt[data-v="Bagus"].on{border-color:var(--bagus);background:rgba(34,197,94,.14)}
+  
+.opt[data-v="Biasa aja"].on{border-color:var(--biasa);background:rgba(245,158,11,.14)}
+  
+.opt[data-v="Kurang bagus"].on{border-color:var(--kurang);background:rgba(239,68,68,.14)}
+  
+.bar{height:12px;border-radius:8px;background:#0e1726;overflow:hidden;margin-top:6px}
+  
+.bar > i{display:block;height:100%;width:0;transition:width .5s}
+  
+.row{display:flex;justify-content:space-between;font-size:14px;margin-top:12px}
+  
+.pill{display:inline-block;font-size:11px;padding:3px 9px;border-radius:99px;background:#1b2740;color:var(--mut)}
+  
+.pill.aktif{background:rgba(34,197,94,.2);color:var(--bagus)}
+  
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  
+.stat{background:#0e1726;border:1px solid var(--line);border-radius:12px;padding:12px}
+  
+.stat b{display:block;font-size:22px}
+HTML
+Infinall
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Page 
+10
+ of 
+19
+
+===== HALAMAN 30 =====
+  
+.stat span{font-size:12px;color:var(--mut)}
+  
+.msg{padding:12px;border-radius:10px;font-size:14px;margin-top:12px;display:none}
+  
+.msg.err{background:rgba(239,68,68,.15);color:#fca5a5;display:block}
+  
+.msg.ok{background:rgba(34,197,94,.15);color:#86efac;display:block}
+  
+.hide{display:none}
+  
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+  
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+  
+th{color:var(--mut);font-weight:600}
+  
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  
+a{color:#7dd3fc}
+  
+.ft{text-align:center;color:var(--mut);font-size:12px;margin-top:18px}
+  
+@media(min-width:620px){ .wrap{padding-top:34px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  
+<!-- LOGIN -->
+  
+<div id="scLogin" class="card">
+    
+<h1>Aspirasi Siswa</h1>
+    
+<p class="sub">Masukkan password yang dibagikan sekolah. Murid memakai password siswa, panitia memakai password
+ 
+admin.</p>
+    
+<label for="pass">Password</label>
+    
+<input id="pass" type="password" inputmode="numeric" placeholder="••••••" autocomplete="off">
+    
+<button onclick="doLogin()">Masuk</button>
+    
+<div id="mLogin" class="msg"></div>
+  
+</div>
+  
+<!-- IDENTITAS -->
+  
+<div id="scId" class="card hide">
+    
+<h1 id="acaraNama1">—</h1>
+    
+<p class="sub">Isi data dirimu dulu. Satu NIS hanya bisa memilih satu kali untuk acara ini.</p>
+    
+<label for="nis">NIS</label>
+    
+<input id="nis" inputmode="numeric" placeholder="Nomor Induk Siswa">
+    
+<label for="nama">Nama Lengkap</label>
+    
+<input id="nama" placeholder="Nama sesuai absen">
+    
+<label for="kelas">Kelas</label>
+    
+<input id="kelas" placeholder="Contoh: XI RPL 1" autocapitalize="characters">
+    
+<button onclick="lanjutVote()">Lanjut ke Voting</button>
+    
+<button class="ghost" onclick="logout()">Keluar</button>
+    
+<div id="mId" class="msg"></div>
+  
+</div>
+  
+<!-- VOTING -->
+  
+<div id="scVote" class="card hide">
+    
+<h1 id="acaraNama2">—</h1>
+    
+<p class="sub">Bagaimana pendapatmu tentang acara ini?</p>
+    
+<button class="opt" data-v="Bagus" onclick="pilih(this)"><span class="emo">
+</span> Bagus</button>
+    
+<button class="opt" data-v="Biasa aja" onclick="pilih(this)"><span class="emo">
+</span> Biasa aja</button>
+    
+<button class="opt" data-v="Kurang bagus" onclick="pilih(this)"><span class="emo">
+</span> Kurang
+ 
+bagus</button>
+    
+<button id="btnKirim" onclick="kirim()">Kirim Suara</button>
+    
+<button class="ghost" onclick="show('scId')">Kembali</button>
+    
+<div id="mVote" class="msg"></div>
+Infinall
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Page 
+11
+ of 
+19
+
+===== HALAMAN 33 =====
+  
+</div>
+  
+<!-- HASIL -->
+  
+<div id="scHasil" class="card hide">
+    
+<h2 id="hasilJudul">Hasil Sementara</h2>
+    
+<p class="sub" id="hasilSub">—</p>
+    
+<div id="hasilBox"></div>
+    
+<button class="ghost" onclick="refreshHasil()">Perbarui Hasil</button>
+    
+<button class="ghost" onclick="logout()">Selesai &amp; Keluar</button>
+  
+</div>
+  
+<!-- ADMIN -->
+  
+<div id="scAdmin" class="hide">
+    
+<div class="card">
+      
+<h1>Dashboard Admin</h1>
+      
+<p class="sub">Kontrol penuh acara, hasil voting, dan database.</p>
+      
+<div class="grid">
+        
+<div class="stat"><b id="stSiswa">0</b><span>Murid terdata</span></div>
+        
+<div class="stat"><b id="stSuara">0</b><span>Total suara</span></div>
+      
+</div>
+      
+<label for="acaraBaru">Buat / ganti acara (langsung jadi acara aktif)</label>
+      
+<input id="acaraBaru" placeholder="Contoh: Class Meeting 2026">
+      
+<button onclick="buatAcara()">Buat &amp; Aktifkan Acara</button>
+      
+<div id="mAdmin" class="msg"></div>
+    
+</div>
+    
+<div class="card">
+      
+<h2>Unduh Database</h2>
+      
+<p class="sub">File Excel berisi seluruh sheet: DATA_SISWA, ACARA, VOTING, REKAP.</p>
+      
+<a id="lnkExcel" href="#" target="_blank"><button>Unduh Excel (.xlsx)</button></a>
+      
+<a id="lnkSheet" href="#" target="_blank"><button class="ghost">Buka Google Spreadsheet</button></a>
+    
+</div>
+    
+<div id="listAcara"></div>
+    
+<div class="card">
+      
+<button class="ghost" onclick="muatAdmin()">Muat Ulang Data</button>
+      
+<button class="ghost" onclick="logout()">Keluar</button>
+    
+</div>
+  
+</div>
+  
+<div class="ft">Data tersimpan otomatis di Google Spreadsheet sekolah.</div>
+</div>
+<script>
+var TOKEN = sessionStorage.getItem('tk') || '';
+var ROLE  = sessionStorage.getItem('rl') || '';
+var ACARA = null, PILIHANKU = '', NISKU = '';
+var DEVICE = localStorage.getItem('dv');
+if (!DEVICE) {
+  
+DEVICE = 'dv-' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+  
+localStorage.setItem('dv', DEVICE);
+}
+Infinall
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Page 
+12
+ of 
+19
+
+===== HALAMAN 35 =====
+function $(id){ return document.getElementById(id); }
+function show(id){
+  
+['scLogin','scId','scVote','scHasil','scAdmin'].forEach(function(s){
+    
+$(s).classList.add('hide');
+  
+});
+  
+$(id).classList.remove('hide');
+  
+window.scrollTo(0,0);
+}
+function msg(id, text, ok){
+  
+var e = $(id);
+  
+e.className = 'msg ' + (ok ? 'ok' : 'err');
+  
+e.textContent = text;
+  
+if (!text) e.className = 'msg';
+}
+function api(fn, args, cb){
+  
+google.script.run
+    
+.withSuccessHandler(cb)
+    
+.withFailureHandler(function(err){ alert(err.message || 'Gangguan koneksi, coba lagi.'); })
+    
+[fn].apply(null, args);
+}
+/* LOGIN */
+function doLogin(){
+  
+var p = $('pass').value;
+  
+if (!p) { msg('mLogin','Password belum diisi.'); return; }
+  
+msg('mLogin','Memeriksa...', true);
+  
+api('login', [p], function(r){
+    
+if (!r.ok) { msg('mLogin', r.pesan); return; }
+    
+TOKEN = r.token; ROLE = r.role;
+    
+sessionStorage.setItem('tk', TOKEN);
+    
+sessionStorage.setItem('rl', ROLE);
+    
+msg('mLogin','');
+    
+$('pass').value = '';
+    
+if (ROLE === 'admin') { show('scAdmin'); muatAdmin(); }
+    
+else mulaiUser(r.acara);
+  
+});
+}
+function logout(){
+  
+sessionStorage.clear(); TOKEN=''; ROLE=''; PILIHANKU='';
+  
+show('scLogin');
+}
+/* USER */
+function mulaiUser(acara){
+  
+if (!acara) { show('scLogin'); msg('mLogin','Belum ada acara aktif. Hubungi admin.'); return; }
+  
+ACARA = acara;
+  
+$('acaraNama1').textContent = acara.nama;
+  
+$('acaraNama2').textContent = acara.nama;
+  
+var s = JSON.parse(localStorage.getItem('idn') || '{}');
+  
+if (s.nis)   $('nis').value = s.nis;
+  
+if (s.nama)  $('nama').value = s.nama;
+  
+if (s.kelas) $('kelas').value = s.kelas;
+  
+show('scId');
+Infinall
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Page 
+13
+ of 
+19
+
+===== HALAMAN 37 =====
+}
+function lanjutVote(){
+  
+var nis = $('nis').value.trim(), nama = $('nama').value.trim(), kelas = $('kelas').value.trim();
+  
+if (nis.length < 3)  { msg('mId','NIS minimal 3 karakter.'); return; }
+  
+if (nama.length < 3) { msg('mId','Nama lengkap wajib diisi.'); return; }
+  
+if (!kelas)          { msg('mId','Kelas wajib diisi.'); return; }
+  
+localStorage.setItem('idn', JSON.stringify({nis:nis, nama:nama, kelas:kelas}));
+  
+NISKU = nis;
+  
+msg('mId','Mengecek data...', true);
+  
+api('cekSudahVote', [TOKEN, nis, ACARA.id], function(r){
+    
+msg('mId','');
+    
+if (r.sudah) { tampilHasilUser(null, 'Kamu sudah memilih untuk acara ini. Ini hasil sementaranya.'); return; }
+    
+show('scVote');
+  
+});
+}
+function pilih(el){
+  
+PILIHANKU = el.getAttribute('data-v');
+  
+var all = document.querySelectorAll('.opt');
+  
+for (var i=0;i<all.length;i++) all[i].classList.remove('on');
+  
+el.classList.add('on');
+  
+msg('mVote','');
+}
+function kirim(){
+  
+if (!PILIHANKU) { msg('mVote','Pilih salah satu dulu.'); return; }
+  
+var s = JSON.parse(localStorage.getItem('idn') || '{}');
+  
+$('btnKirim').disabled = true;
+  
+msg('mVote','Mengirim suara...', true);
+  
+api('kirimVote', [TOKEN, {
+    
+nis:s.nis, nama:s.nama, kelas:s.kelas, pilihan:PILIHANKU, device:DEVICE
+  
+}], function(r){
+    
+$('btnKirim').disabled = false;
+    
+if (!r.ok) {
+      
+msg('mVote', r.pesan);
+      
+if (r.duplikat) tampilHasilUser(r.hasil, r.pesan);
+      
+return;
+    
+}
+    
+msg('mVote','');
+    
+tampilHasilUser(r.hasil, 'Terima kasih, suaramu sudah tercatat.');
+  
+});
+}
+function tampilHasilUser(hasil, teks){
+  
+$('hasilJudul').textContent = ACARA ? ACARA.nama : 'Hasil Sementara';
+  
+$('hasilSub').textContent = teks || '';
+  
+show('scHasil');
+  
+if (hasil) gambarBar('hasilBox', hasil); else refreshHasil();
+}
+function refreshHasil(){
+  
+api('getAcaraAktif', [TOKEN], function(r){
+    
+if (r.ok) gambarBar('hasilBox', r.hasil);
+  
+});
+}
+function gambarBar(boxId, h){
+  
+var warna = {'Bagus':'var(--bagus)','Biasa aja':'var(--biasa)','Kurang bagus':'var(--kurang)'};
+  
+var html = '';
+Infinall
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Page 
+14
+ of 
+19
+
+===== HALAMAN 39 =====
+  
+['Bagus','Biasa aja','Kurang bagus'].forEach(function(k){
+    
+html += '<div class="row"><span>'+k+'</span><span><b>'+h.pct[k]+'%</b> &middot; '+h[k]+' suara</span></div>'
+         
++  '<div class="bar"><i style="width:'+h.pct[k]+'%;background:'+warna[k]+'"></i></div>';
+  
+});
+  
+html += '<div class="row"><span class="pill">Total '+h.total+' suara</span>'
+       
++  '<span class="pill">Rata-rata skor '+h.rata+' / 3</span></div>';
+  
+$(boxId).innerHTML = html;
+}
+/* ADMIN */
+function muatAdmin(){
+  
+api('adminDashboard', [TOKEN], function(r){
+    
+if (!r || !r.ok) return;
+    
+$('stSiswa').textContent = r.totalSiswa;
+    
+$('stSuara').textContent = r.totalSuara;
+    
+$('lnkExcel').href = r.linkExcel;
+    
+$('lnkSheet').href = r.linkSheet;
+    
+var html = '';
+    
+r.acara.forEach(function(a){
+      
+html += '<div class="card">'
+        
++ '<div class="row" style="margin:0 0 8px"><b>'+a.nama+'</b>'
+        
++ '<span class="pill '+(a.status==='AKTIF'?'aktif':'')+'">'+a.status+'</span></div>'
+        
++ '<p class="sub">'+a.id+' &middot; dibuat '+a.tanggal+' &middot; '+a.total+' suara</p>'
+        
++ '<div id="bar_'+a.id+'"></div>'
+        
++ '<div>'
+        
++ (a.status==='AKTIF'
+            
+? '<button class="sm ghost" onclick="arsip(\''+a.id+'\')">Tutup Voting</button>'
+            
+: '<button class="sm" onclick="aktifkan(\''+a.id+'\')">Jadikan Aktif</button>')
+        
++ '<button class="sm ghost" onclick="ubahNama(\''+a.id+'\',\''+a.nama.replace(/'/g,"\\'")+'\')">Ubah
+ 
+Nama</button>'
+        
++ '<button class="sm ghost" onclick="pemilih(\''+a.id+'\')">Lihat Pemilih</button>'
+        
++ '<button class="sm danger" onclick="resetVote(\''+a.id+'\')">Reset Suara</button>'
+        
++ '</div><div id="pm_'+a.id+'" class="scroll"></div></div>';
+    
+});
+    
+$('listAcara').innerHTML = html;
+    
+r.acara.forEach(function(a){ gambarBar('bar_'+a.id, a.hasil); });
+  
+});
+}
+function buatAcara(){
+  
+var n = $('acaraBaru').value.trim();
+  
+if (n.length < 3) { msg('mAdmin','Nama acara terlalu pendek.'); return; }
+  
+if (!confirm('Buat acara "'+n+'" dan jadikan acara aktif?')) return;
+  
+api('adminBuatAcara', [TOKEN, n], function(r){
+    
+msg('mAdmin', r.pesan, r.ok);
+    
+if (r.ok) { $('acaraBaru').value=''; muatAdmin(); }
+  
+});
+}
+function aktifkan(id){
+  
+api('adminAktifkan', [TOKEN, id], function(r){ msg('mAdmin', r.pesan, true); muatAdmin(); });
+}
+function arsip(id){
+  
+if (!confirm('Tutup voting acara ini?')) return;
+  
+api('adminArsip', [TOKEN, id], function(r){ msg('mAdmin', r.pesan, true); muatAdmin(); });
+}
+Infinall
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Page 
+15
+ of 
+19
+
+===== HALAMAN 41 =====
+5. Langkah Deployment (7 langkah, ±5 menit)
+#
+Langkah
+Detail
+1
+Buka Apps
+Script
+Di spreadsheet DATA BASE SISWA WB: menu 
+Extensions → Apps Script
+.
+2
+Tempel
+backend
+Hapus isi 
+Code.gs
+, tempel kode Bagian 3, tekan 
+Ctrl/Cmd + S
+.
+3
+Tambah ﬁle
+HTML
+Klik 
++ → HTML
+, beri nama persis 
+Index
+ (tanpa .html), hapus isinya, tempel kode Bagian 4, simpan.
+4
+Jalankan
+setup
+Pilih fungsi 
+setupSpreadsheet
+ di dropdown, klik 
+Run
+, lalu 
+Review permissions → pilih akun → Advanced →
+Go to project (unsafe) → Allow
+. Sheet dan acara pertama langsung terbentuk.
+5
+Deploy
+Deploy → New deployment → gear ⚙ → Web app
+. Isi: Description 
+Aspirasi v1
+, 
+Execute as: Me
+, 
+Who has
+access: Anyone
+. Klik 
+Deploy
+.
+6
+Ambil link
+Salin 
+Web app URL
+ (
+https://script.google.com/macros/s/.../exec
+). Ini link yang dibagikan ke semua
+murid.
+7
+Uji
+Buka link di HP, login 
+123456
+, isi NIS/nama/kelas, vote. Cek baris baru muncul di sheet 
+VOTING
+. Lalu login
+2627oska
+ untuk cek dashboard.
+function ubahNama(id, lama){
+  
+var n = prompt('Nama acara baru:', lama);
+  
+if (!n) return;
+  
+api('adminUbahNama', [TOKEN, id, n], function(r){ msg('mAdmin', r.pesan, r.ok); muatAdmin(); });
+}
+function resetVote(id){
+  
+if (!confirm('Hapus SEMUA suara acara ini? Tidak bisa dibatalkan.')) return;
+  
+api('adminResetVote', [TOKEN, id], function(r){ msg('mAdmin', r.pesan, true); muatAdmin(); });
+}
+function pemilih(id){
+  
+api('adminDaftarPemilih', [TOKEN, id], function(r){
+    
+var html = '<table><tr><th>Waktu</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Pilihan</th></tr>';
+    
+if (!r.rows.length) html += '<tr><td colspan="5">Belum ada suara.</td></tr>';
+    
+r.rows.forEach(function(x){
+      
+html += '<tr><td>'+x.waktu+'</td><td>'+x.nis+'</td><td>'+x.nama+'</td><td>'+x.kelas+'</td>
+<td>'+x.pilihan+'</td></tr>';
+    
+});
+    
+$('pm_'+id).innerHTML = html + '</table>';
+  
+});
+}
+/* auto-resume sesi */
+if (TOKEN && ROLE === 'admin') { show('scAdmin'); muatAdmin(); }
+else if (TOKEN && ROLE === 'user') {
+  
+api('getAcaraAktif', [TOKEN], function(r){
+    
+if (r && r.ok) mulaiUser(r.acara); else logout();
+  
+});
+}
+</script>
+</body>
+</html>
+Infinall
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Page 
+16
+ of 
+19
+
+===== HALAMAN 43 =====
+Pengaturan "Anyone" wajib
+ — kalau dipilih "Anyone with Google account", murid harus login Gmail dulu dan
+banyak yang gagal. Dengan "Execute as: Me", skrip menulis ke spreadsheet memakai izin Anda, jadi murid tidak perlu
+akses apa pun ke ﬁle itu.
+Kalau kode diubah nanti:
+ jangan buat deployment baru. Pakai 
+Deploy → Manage deployments → ikon pensil →
+Version: New version → Deploy
+, supaya link yang sudah disebar ke murid tetap sama.
+6. Cara Admin Mengelola Acara Berikutnya
+1. 
+Buka link yang sama, login 
+2627oska
+.
+2. 
+Ketik nama acara baru di kolom "Buat / ganti acara", contoh 
+Class Meeting 2026
+, klik 
+Buat & Aktifkan Acara
+.
+3. 
+Acara lama otomatis jadi 
+ARSIP
+ (votingnya berhenti, datanya tetap tersimpan), acara baru jadi 
+AKTIF
+ dan
+langsung tampil di HP semua murid tanpa perlu ganti link.
+4. 
+Murid yang sudah pernah vote acara sebelumnya 
+boleh vote lagi
+ di acara baru, karena kunci anti-duplikat
+memakai kombinasi 
+ID_Acara + NIS
+.
+5. 
+Selesai acara: klik 
+Tutup Voting
+, lalu 
+Unduh Excel (.xlsx)
+ untuk arsip laporan.
+Tombol lain: 
+Ubah Nama
+ (perbaiki typo nama acara, data suara ikut diperbarui), 
+Lihat Pemilih
+ (tabel siapa saja yang
+sudah memilih beserta pilihannya), 
+Reset Suara
+ (hapus seluruh suara acara itu, untuk uji coba sebelum acara
+dibuka).
+7. Mengunci ke Daftar Murid Resmi (opsional tapi disarankan)
+Selama 
+DATA_SISWA
+ kosong, sistem menerima NIS apa pun dan mencatatnya otomatis. Untuk mode ketat:
+1. 
+Tempel daftar murid ke sheet 
+DATA_SISWA
+ mulai baris 2: kolom A 
+NIS
+, B 
+Nama
+, C 
+Kelas
+.
+2. 
+Di 
+Code.gs
+ ubah 
+VALIDASI_NIS: false
+ menjadi 
+VALIDASI_NIS: true
+.
+3. 
+Simpan, lalu 
+Manage deployments → New version → Deploy
+.
+Setelah itu NIS di luar daftar akan ditolak dengan pesan "NIS tidak terdaftar. Hubungi admin."
+8. Kompatibilitas HP
+Aspek
+Penerapan
+Viewport
+width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover
+ — tidak ada zoom liar, aman
+untuk layar berponi.
+Layout
+Satu kolom, lebar maksimum 560 px, otomatis melebar rapi di tablet dan desktop.
+Tombol
+voting
+Tinggi ±58 px dengan emoji, jauh di atas batas minimum sentuh 44 px.
+Input
+font-size:16px
+ supaya iOS Safari tidak auto-zoom saat mengetik; 
+inputmode="numeric"
+ memunculkan keypad
+angka untuk NIS dan password.
+Jaringan
+lemah
+Satu halaman, tanpa library eksternal; hanya data JSON kecil yang bolak-balik.
+Hemat ketik
+NIS, nama, dan kelas disimpan di 
+localStorage
+, jadi acara berikutnya tinggal lanjut.
+Tabel admin
+Dibungkus 
+.scroll
+ dengan geser horizontal halus di HP.
+Infinall
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Page 
+17
+ of 
+19
+
+===== HALAMAN 45 =====
+9. Keamanan dan Anti-Kecurangan
+Password tidak pernah dicek di browser.
+ Fungsi 
+login()
+ berjalan di server Google; pengecekan ada di
+Code.gs
+, bukan di HTML, jadi murid tidak bisa membaca password admin lewat "View Source".
+Token bertanda tangan HMAC-SHA256
+ dengan masa berlaku 8 jam. Setiap panggilan admin memveriﬁkasi
+ulang tanda tangan dan role, jadi murid tidak bisa memalsukan sesi admin dari console browser.
+LockService
+ mengunci skrip saat menulis suara, mencegah dua suara masuk bersamaan dan menimpa baris yang
+sama ketika ratusan murid vote serentak.
+Kunci unik 
+ID_Acara#NIS
+ dicek di server sebelum baris ditulis; satu NIS satu suara per acara.
+Device_ID
+ dari 
+localStorage
+ ikut dicatat untuk jejak audit, misalnya mendeteksi satu HP yang memakai banyak
+NIS.
+Batas jujur yang perlu diketahui: karena password siswa tunggal (
+123456
+), murid yang tahu NIS temannya secara teori
+bisa memilih atas namanya. Pencegahan terkuatnya adalah mengaktifkan 
+VALIDASI_NIS: true
+ plus memeriksa kolom
+Device_ID
+ di sheet 
+VOTING
+ jika ada kecurigaan.
+10. Fundamental: Kenapa Data Bisa Masuk ke Spreadsheet dan Excel
+Ini penjelasan dasar yang diminta, dari bawah ke atas.
+1. Google Sheets itu database, bukan sekadar tabel.
+ Setiap ﬁle Sheets punya ID unik (
+1h6mGxYFARK4H4vKAt-
+78wEmomqDtUJniPII5Z54keRQ
+ pada ﬁle Anda) dan bisa dibaca-tulis lewat API. Baris bertindak seperti record, kolom seperti
+ﬁeld. Jadi "memasukkan data ke Excel" sebetulnya adalah 
+menulis record ke tabel
+, persis seperti 
+INSERT INTO
+ di
+database biasa.
+2. Apps Script berjalan di server Google, bukan di HP murid.
+ Saat murid menekan "Kirim Suara",
+google.script.run.kirimVote(...)
+ mengirim data lewat HTTPS ke server Google. Di sana fungsi 
+kirimVote()
+dieksekusi 
+dengan identitas akun Anda
+ (karena setting 
+). Itulah sebabnya murid tidak perlu punya
+akses ke spreadsheet sama sekali: yang menulis ke ﬁle bukan mereka, melainkan skrip milik Anda yang bertindak atas
+nama Anda.
+3. Perintah penulisnya hanya satu baris.
+SpreadsheetApp.openById(ID).getSheetByName('VOTING').appendRow([...])
+. 
+openById
+ membuka ﬁle, 
+getSheetByName
+memilih tab, 
+appendRow
+ menambah satu baris di bawah data terakhir. Apps Script menerjemahkannya jadi panggilan
+ke mesin Sheets yang sama persis dengan yang dipakai saat Anda mengetik manual di layar, karena itu hasilnya
+langsung terlihat real-time di spreadsheet yang sedang terbuka.
+4. Tidak ada server atau hosting yang perlu dibeli.
+ Biasanya aplikasi web butuh tiga komponen terpisah: hosting
+frontend, server backend, dan database. Di sini ketiganya disatukan Google: 
+HtmlService
+ menyajikan halaman
+(hosting), fungsi 
+.gs
+ adalah backend, Sheets adalah database. Link 
+/exec
+ yang Anda bagikan adalah endpoint web
+app resmi Google, sudah HTTPS dan gratis.
+5. Dari Sheets ke ﬁle Excel asli.
+ Google Sheets menyimpan data dalam format internalnya, tetapi mesin Google
+bisa mengubahnya ke format lain lewat URL ekspor: 
+https://docs.google.com/spreadsheets/d/<ID>/export?format=xlsx
+.
+Saat tombol 
+Unduh Excel
+ diklik, Google mengonversi seluruh tab (
+DATA_SISWA
+, 
+ACARA
+, 
+VOTING
+, 
+REKAP
+) menjadi satu
+workbook 
+.xlsx
+ berisi empat sheet, yang bisa dibuka Microsoft Excel, WPS, atau LibreOﬃce tanpa perlu diperbaiki
+lagi. Ganti 
+format=xlsx
+ jadi 
+format=csv
+ kalau hanya mau satu tab sebagai CSV, atau 
+format=pdf
+ untuk laporan cetak.
+6. Kalau mau Excel yang ikut terbarui sendiri.
+ Di Excel desktop: 
+Data → Get Data → From Web
+, tempel URL
+ekspor CSV sheet 
+REKAP
+, lalu atur 
+Refresh every 5 minutes
+. Excel akan menarik ulang angka terbaru dari Sheets
+tanpa unduh manual. Jalur ini satu arah (Sheets → Excel); sumber kebenaran tetap satu, yaitu spreadsheet, sehingga
+tidak ada risiko dua versi data yang berbeda.
+7. Kenapa persentasenya selalu cocok dengan jumlah suara.
+ Persentase tidak disimpan sebagai angka mentah,
+melainkan 
+dihitung ulang dari baris mentah
+ di 
+VOTING
+ setiap kali diminta (
+hitung_()
+). Jadi kalau admin
+menghapus satu baris di spreadsheet, persentase di web langsung menyesuaikan. Prinsipnya: simpan fakta mentah,
+hitung turunannya saat dibutuhkan.
+Infinall
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Page 
+18
+ of 
+19
+
+===== HALAMAN 48 =====
+Next Steps
+1. 
+Hari ini:
+ tempel 
+Code.gs
+ dan 
+Index
+, jalankan 
+setupSpreadsheet
+, deploy sebagai web app dengan akses 
+Anyone
+,
+salin link 
+/exec
+.
+2. 
+Uji 5 menit:
+ vote dua kali dengan NIS yang sama untuk memastikan penolakan duplikat muncul, lalu klik 
+Reset
+Suara
+ di dashboard admin agar data uji bersih sebelum dibagikan.
+3. 
+Sebelum sebar:
+ tempel daftar murid resmi ke 
+DATA_SISWA
+, ubah 
+VALIDASI_NIS: true
+, lalu 
+Manage deployments
+→ New version → Deploy
+.
+4. 
+Sebar ke murid:
+ bagikan link 
+/exec
+ plus password 
+123456
+ lewat grup kelas. Sarankan murid menyimpan link ke
+home screen HP ("Add to Home Screen") agar terasa seperti aplikasi.
+5. 
+Tiap acara baru:
+ login admin, buat acara, biarkan voting 1-3 hari, klik 
+Tutup Voting
+, unduh Excel untuk laporan
+OSIS/kesiswaan.
+6. 
+Opsional bulan depan:
+ tambahkan kolom saran teks bebas di 
+VOTING
+ jika ingin aspirasi tertulis, bukan hanya
+skala tiga pilihan.
+Infinall
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Web Aspirasi Voting Siswa - Sistem Lengkap, Kode & Deployment
+Page 
+19
+ of 
+19

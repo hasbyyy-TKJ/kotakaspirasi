@@ -1,0 +1,306 @@
+0 verbose cli C:\pkl\website aspirasi\node\node-v22.14.0-win-x64\node.exe C:\pkl\website aspirasi\node\node-v22.14.0-win-x64\node_modules\npm\bin\npm-cli.js
+1 info using npm@10.9.2
+2 info using node@v22.14.0
+3 silly config load:file:C:\pkl\website aspirasi\node\node-v22.14.0-win-x64\node_modules\npm\npmrc
+4 silly config load:file:C:\pkl\website aspirasi\.npmrc
+5 silly config load:file:C:\Users\User\.npmrc
+6 silly config load:file:C:\pkl\website aspirasi\node\node-v22.14.0-win-x64\etc\npmrc
+7 verbose title npm install surge
+8 verbose argv "install" "surge" "--no-audit" "--no-fund" "--loglevel" "error"
+9 verbose logfile logs-max:10 dir:C:\pkl\website aspirasi\.npm-cache\_logs\2026-12-04T03_06_15_455Z-
+10 verbose logfile C:\pkl\website aspirasi\.npm-cache\_logs\2026-12-04T03_06_15_455Z-debug-0.log
+11 silly logfile done cleaning log files
+12 silly packumentCache heap:4345298944 maxSize:1086324736 maxEntrySize:543162368
+13 silly idealTree buildDeps
+14 silly fetch manifest surge@*
+15 silly packumentCache full:https://registry.npmjs.org/surge cache-miss
+16 http fetch GET 200 https://registry.npmjs.org/surge 216ms (cache miss)
+17 silly packumentCache full:https://registry.npmjs.org/surge set size:undefined disposed:false
+18 silly placeDep ROOT surge@0.58.1 OK for:  want: *
+19 silly fetch manifest read@1.0.5
+20 silly packumentCache full:https://registry.npmjs.org/read cache-miss
+21 silly fetch manifest netrc@0.1.4
+22 silly packumentCache full:https://registry.npmjs.org/netrc cache-miss
+23 silly fetch manifest colors@1.4.0
+24 silly packumentCache full:https://registry.npmjs.org/colors cache-miss
+25 http fetch GET 200 https://registry.npmjs.org/read 81ms (cache miss)
+26 silly packumentCache full:https://registry.npmjs.org/read set size:undefined disposed:false
+27 silly fetch manifest ignore@7.0.9
+28 silly packumentCache full:https://registry.npmjs.org/ignore cache-miss
+29 http fetch GET 200 https://registry.npmjs.org/npm 409ms
+30 http fetch GET 200 https://registry.npmjs.org/ignore 98ms (cache miss)
+31 silly packumentCache full:https://registry.npmjs.org/ignore set size:undefined disposed:false
+32 silly fetch manifest xbytes@1.9.1
+33 silly packumentCache full:https://registry.npmjs.org/xbytes cache-miss
+34 http fetch GET 200 https://registry.npmjs.org/netrc 198ms (cache miss)
+35 silly packumentCache full:https://registry.npmjs.org/netrc set size:undefined disposed:false
+36 silly fetch manifest moniker@0.1.2
+37 silly packumentCache full:https://registry.npmjs.org/moniker cache-miss
+38 http fetch GET 200 https://registry.npmjs.org/colors 204ms (cache miss)
+39 silly packumentCache full:https://registry.npmjs.org/colors set size:undefined disposed:false
+40 silly fetch manifest prompts@2.4.2
+41 silly packumentCache full:https://registry.npmjs.org/prompts cache-miss
+42 http fetch GET 200 https://registry.npmjs.org/prompts 90ms (cache miss)
+43 silly packumentCache full:https://registry.npmjs.org/prompts set size:undefined disposed:false
+44 silly fetch manifest minimist@1.2.8
+45 silly packumentCache full:https://registry.npmjs.org/minimist cache-miss
+46 http fetch GET 200 https://registry.npmjs.org/minimist 70ms (cache miss)
+47 silly packumentCache full:https://registry.npmjs.org/minimist set size:undefined disposed:false
+48 silly fetch manifest progress@2.0.3
+49 silly packumentCache full:https://registry.npmjs.org/progress cache-miss
+50 http fetch GET 200 https://registry.npmjs.org/moniker 257ms (cache miss)
+51 silly packumentCache full:https://registry.npmjs.org/moniker set size:undefined disposed:false
+52 silly fetch manifest chartscii@4.0.3
+53 silly packumentCache full:https://registry.npmjs.org/chartscii cache-miss
+54 http fetch GET 200 https://registry.npmjs.org/xbytes 275ms (cache miss)
+55 silly packumentCache full:https://registry.npmjs.org/xbytes set size:undefined disposed:false
+56 silly fetch manifest is-domain@0.0.1
+57 silly packumentCache full:https://registry.npmjs.org/is-domain cache-miss
+58 http fetch GET 200 https://registry.npmjs.org/progress 91ms (cache miss)
+59 silly packumentCache full:https://registry.npmjs.org/progress set size:undefined disposed:false
+60 silly fetch manifest surge-sdk@0.36.0
+61 silly packumentCache full:https://registry.npmjs.org/surge-sdk cache-miss
+62 http fetch GET 200 https://registry.npmjs.org/is-domain 220ms (cache miss)
+63 silly packumentCache full:https://registry.npmjs.org/is-domain set size:undefined disposed:false
+64 silly fetch manifest cli-table3@0.6.5
+65 silly packumentCache full:https://registry.npmjs.org/cli-table3 cache-miss
+66 http fetch GET 200 https://registry.npmjs.org/surge-sdk 259ms (cache miss)
+67 silly packumentCache full:https://registry.npmjs.org/surge-sdk set size:undefined disposed:false
+68 silly fetch manifest surge-ignore@0.3.0
+69 silly packumentCache full:https://registry.npmjs.org/surge-ignore cache-miss
+70 http fetch GET 200 https://registry.npmjs.org/chartscii 279ms (cache miss)
+71 silly packumentCache full:https://registry.npmjs.org/chartscii set size:undefined disposed:false
+72 silly fetch manifest surge-stream@0.36.0
+73 silly packumentCache full:https://registry.npmjs.org/surge-stream cache-miss
+74 http fetch GET 200 https://registry.npmjs.org/cli-table3 62ms (cache miss)
+75 silly packumentCache full:https://registry.npmjs.org/cli-table3 set size:undefined disposed:false
+76 silly fetch manifest url-parse-as-address@1.0.0
+77 silly packumentCache full:https://registry.npmjs.org/url-parse-as-address cache-miss
+78 http fetch GET 200 https://registry.npmjs.org/surge-ignore 229ms (cache miss)
+79 silly packumentCache full:https://registry.npmjs.org/surge-ignore set size:undefined disposed:false
+80 silly fetch manifest human-readable-numbers@0.9.5
+81 silly packumentCache full:https://registry.npmjs.org/human-readable-numbers cache-miss
+82 http fetch GET 200 https://registry.npmjs.org/surge-stream 246ms (cache miss)
+83 silly packumentCache full:https://registry.npmjs.org/surge-stream set size:undefined disposed:false
+84 http fetch GET 200 https://registry.npmjs.org/url-parse-as-address 247ms (cache miss)
+85 silly packumentCache full:https://registry.npmjs.org/url-parse-as-address set size:undefined disposed:false
+86 http fetch GET 200 https://registry.npmjs.org/human-readable-numbers 207ms (cache miss)
+87 silly packumentCache full:https://registry.npmjs.org/human-readable-numbers set size:undefined disposed:false
+88 silly placeDep ROOT chartscii@4.0.3 OK for: surge@0.58.1 want: 4.0.3
+89 silly placeDep ROOT cli-table3@0.6.5 OK for: surge@0.58.1 want: 0.6.5
+90 silly placeDep ROOT colors@1.4.0 OK for: surge@0.58.1 want: 1.4.0
+91 silly placeDep ROOT human-readable-numbers@0.9.5 OK for: surge@0.58.1 want: 0.9.5
+92 silly placeDep ROOT ignore@7.0.9 OK for: surge@0.58.1 want: 7.0.9
+93 silly placeDep ROOT is-domain@0.0.1 OK for: surge@0.58.1 want: 0.0.1
+94 silly placeDep ROOT minimist@1.2.8 OK for: surge@0.58.1 want: 1.2.8
+95 silly placeDep ROOT moniker@0.1.2 OK for: surge@0.58.1 want: 0.1.2
+96 silly placeDep ROOT netrc@0.1.4 OK for: surge@0.58.1 want: 0.1.4
+97 silly placeDep ROOT progress@2.0.3 OK for: surge@0.58.1 want: 2.0.3
+98 silly placeDep ROOT prompts@2.4.2 OK for: surge@0.58.1 want: 2.4.2
+99 silly placeDep ROOT read@1.0.5 OK for: surge@0.58.1 want: 1.0.5
+100 silly placeDep ROOT surge-ignore@0.3.0 OK for: surge@0.58.1 want: 0.3.0
+101 silly placeDep ROOT surge-sdk@0.36.0 OK for: surge@0.58.1 want: 0.36.0
+102 silly placeDep ROOT surge-stream@0.36.0 OK for: surge@0.58.1 want: 0.36.0
+103 silly placeDep ROOT url-parse-as-address@1.0.0 OK for: surge@0.58.1 want: 1.0.0
+104 silly placeDep ROOT xbytes@1.9.1 OK for: surge@0.58.1 want: 1.9.1
+105 silly fetch manifest styl3@3.1.1
+106 silly packumentCache full:https://registry.npmjs.org/styl3 cache-miss
+107 silly fetch manifest string-width@^4.2.0
+108 silly packumentCache full:https://registry.npmjs.org/string-width cache-miss
+109 silly fetch manifest @colors/colors@1.5.0
+110 silly packumentCache full:https://registry.npmjs.org/@colors%2fcolors cache-miss
+111 http fetch GET 200 https://registry.npmjs.org/string-width 63ms (cache miss)
+112 silly packumentCache full:https://registry.npmjs.org/string-width set size:undefined disposed:false
+113 silly fetch manifest kleur@^3.0.3
+114 silly packumentCache full:https://registry.npmjs.org/kleur cache-miss
+115 http fetch GET 200 https://registry.npmjs.org/@colors%2fcolors 69ms (cache miss)
+116 silly packumentCache full:https://registry.npmjs.org/@colors%2fcolors set size:undefined disposed:false
+117 silly fetch manifest sisteransi@^1.0.5
+118 silly packumentCache full:https://registry.npmjs.org/sisteransi cache-miss
+119 http fetch GET 200 https://registry.npmjs.org/kleur 48ms (cache miss)
+120 silly packumentCache full:https://registry.npmjs.org/kleur set size:undefined disposed:false
+121 silly fetch manifest mute-stream@~0.0.4
+122 silly packumentCache full:https://registry.npmjs.org/mute-stream cache-miss
+123 http fetch GET 200 https://registry.npmjs.org/sisteransi 56ms (cache miss)
+124 silly packumentCache full:https://registry.npmjs.org/sisteransi set size:undefined disposed:false
+125 silly fetch manifest split@1.0.1
+126 silly packumentCache full:https://registry.npmjs.org/split cache-miss
+127 http fetch GET 200 https://registry.npmjs.org/split 40ms (cache miss)
+128 silly packumentCache full:https://registry.npmjs.org/split set size:undefined disposed:false
+129 silly fetch manifest ignore@7.0.5
+130 silly packumentCache full:https://registry.npmjs.org/ignore cache-miss
+131 http fetch GET 200 https://registry.npmjs.org/mute-stream 66ms (cache miss)
+132 silly packumentCache full:https://registry.npmjs.org/mute-stream set size:undefined disposed:false
+133 http cache https://registry.npmjs.org/ignore 17ms (cache hit)
+134 silly packumentCache full:https://registry.npmjs.org/ignore set size:287251 disposed:false
+135 http fetch GET 200 https://registry.npmjs.org/styl3 245ms (cache miss)
+136 silly packumentCache full:https://registry.npmjs.org/styl3 set size:undefined disposed:false
+137 silly placeDep ROOT styl3@3.1.1 OK for: chartscii@4.0.3 want: 3.1.1
+138 silly placeDep ROOT @colors/colors@1.5.0 OK for: cli-table3@0.6.5 want: 1.5.0
+139 silly placeDep ROOT string-width@4.2.3 OK for: cli-table3@0.6.5 want: ^4.2.0
+140 silly fetch manifest strip-ansi@^6.0.1
+141 silly packumentCache full:https://registry.npmjs.org/strip-ansi cache-miss
+142 silly fetch manifest emoji-regex@^8.0.0
+143 silly packumentCache full:https://registry.npmjs.org/emoji-regex cache-miss
+144 silly fetch manifest is-fullwidth-code-point@^3.0.0
+145 silly packumentCache full:https://registry.npmjs.org/is-fullwidth-code-point cache-miss
+146 http fetch GET 200 https://registry.npmjs.org/emoji-regex 52ms (cache miss)
+147 silly packumentCache full:https://registry.npmjs.org/emoji-regex set size:undefined disposed:false
+148 http fetch GET 200 https://registry.npmjs.org/is-fullwidth-code-point 61ms (cache miss)
+149 silly packumentCache full:https://registry.npmjs.org/is-fullwidth-code-point set size:undefined disposed:false
+150 http fetch GET 200 https://registry.npmjs.org/strip-ansi 66ms (cache miss)
+151 silly packumentCache full:https://registry.npmjs.org/strip-ansi set size:undefined disposed:false
+152 silly placeDep ROOT kleur@3.0.3 OK for: prompts@2.4.2 want: ^3.0.3
+153 silly placeDep ROOT sisteransi@1.0.5 OK for: prompts@2.4.2 want: ^1.0.5
+154 silly placeDep ROOT mute-stream@0.0.8 OK for: read@1.0.5 want: ~0.0.4
+155 silly placeDep ROOT emoji-regex@8.0.0 OK for: string-width@4.2.3 want: ^8.0.0
+156 silly placeDep ROOT is-fullwidth-code-point@3.0.0 OK for: string-width@4.2.3 want: ^3.0.0
+157 silly placeDep ROOT strip-ansi@6.0.1 OK for: string-width@4.2.3 want: ^6.0.1
+158 silly fetch manifest ansi-regex@^5.0.1
+159 silly packumentCache full:https://registry.npmjs.org/ansi-regex cache-miss
+160 http fetch GET 200 https://registry.npmjs.org/ansi-regex 82ms (cache miss)
+161 silly packumentCache full:https://registry.npmjs.org/ansi-regex set size:undefined disposed:false
+162 silly placeDep ROOT ansi-regex@5.0.1 OK for: strip-ansi@6.0.1 want: ^5.0.1
+163 silly placeDep node_modules/surge-stream ignore@7.0.5 OK for: surge-stream@0.36.0 want: 7.0.5
+164 silly placeDep ROOT split@1.0.1 OK for: surge-stream@0.36.0 want: 1.0.1
+165 silly fetch manifest through@2
+166 silly packumentCache full:https://registry.npmjs.org/through cache-miss
+167 http fetch GET 200 https://registry.npmjs.org/through 45ms (cache miss)
+168 silly packumentCache full:https://registry.npmjs.org/through set size:undefined disposed:false
+169 silly placeDep ROOT through@2.3.8 OK for: split@1.0.1 want: 2
+170 silly reify moves {}
+171 http cache split@https://registry.npmjs.org/split/-/split-1.0.1.tgz 0ms (cache hit)
+172 http cache ansi-regex@https://registry.npmjs.org/ansi-regex/-/ansi-regex-5.0.1.tgz 0ms (cache hit)
+173 http cache is-fullwidth-code-point@https://registry.npmjs.org/is-fullwidth-code-point/-/is-fullwidth-code-point-3.0.0.tgz 0ms (cache hit)
+174 http cache strip-ansi@https://registry.npmjs.org/strip-ansi/-/strip-ansi-6.0.1.tgz 0ms (cache hit)
+175 http cache emoji-regex@https://registry.npmjs.org/emoji-regex/-/emoji-regex-8.0.0.tgz 0ms (cache hit)
+176 http cache mute-stream@https://registry.npmjs.org/mute-stream/-/mute-stream-0.0.8.tgz 0ms (cache hit)
+177 http cache sisteransi@https://registry.npmjs.org/sisteransi/-/sisteransi-1.0.5.tgz 0ms (cache hit)
+178 http cache @colors/colors@https://registry.npmjs.org/@colors/colors/-/colors-1.5.0.tgz 0ms (cache hit)
+179 http cache kleur@https://registry.npmjs.org/kleur/-/kleur-3.0.3.tgz 0ms (cache hit)
+180 http cache string-width@https://registry.npmjs.org/string-width/-/string-width-4.2.3.tgz 0ms (cache hit)
+181 http cache styl3@https://registry.npmjs.org/styl3/-/styl3-3.1.1.tgz 0ms (cache hit)
+182 http cache xbytes@https://registry.npmjs.org/xbytes/-/xbytes-1.9.1.tgz 0ms (cache hit)
+183 http cache url-parse-as-address@https://registry.npmjs.org/url-parse-as-address/-/url-parse-as-address-1.0.0.tgz 0ms (cache hit)
+184 http cache surge-stream@https://registry.npmjs.org/surge-stream/-/surge-stream-0.36.0.tgz 0ms (cache hit)
+185 http cache surge-ignore@https://registry.npmjs.org/surge-ignore/-/surge-ignore-0.3.0.tgz 0ms (cache hit)
+186 http cache read@https://registry.npmjs.org/read/-/read-1.0.5.tgz 0ms (cache hit)
+187 http cache surge-sdk@https://registry.npmjs.org/surge-sdk/-/surge-sdk-0.36.0.tgz 0ms (cache hit)
+188 http cache prompts@https://registry.npmjs.org/prompts/-/prompts-2.4.2.tgz 0ms (cache hit)
+189 http cache progress@https://registry.npmjs.org/progress/-/progress-2.0.3.tgz 0ms (cache hit)
+190 http cache moniker@https://registry.npmjs.org/moniker/-/moniker-0.1.2.tgz 0ms (cache hit)
+191 http cache netrc@https://registry.npmjs.org/netrc/-/netrc-0.1.4.tgz 0ms (cache hit)
+192 http cache minimist@https://registry.npmjs.org/minimist/-/minimist-1.2.8.tgz 0ms (cache hit)
+193 http cache is-domain@https://registry.npmjs.org/is-domain/-/is-domain-0.0.1.tgz 0ms (cache hit)
+194 http cache human-readable-numbers@https://registry.npmjs.org/human-readable-numbers/-/human-readable-numbers-0.9.5.tgz 0ms (cache hit)
+195 http cache ignore@https://registry.npmjs.org/ignore/-/ignore-7.0.9.tgz 0ms (cache hit)
+196 http cache colors@https://registry.npmjs.org/colors/-/colors-1.4.0.tgz 0ms (cache hit)
+197 http cache cli-table3@https://registry.npmjs.org/cli-table3/-/cli-table3-0.6.5.tgz 0ms (cache hit)
+198 http cache ignore@https://registry.npmjs.org/ignore/-/ignore-7.0.5.tgz 0ms (cache hit)
+199 http cache through@https://registry.npmjs.org/through/-/through-2.3.8.tgz 0ms (cache hit)
+200 http cache surge@https://registry.npmjs.org/surge/-/surge-0.58.1.tgz 0ms (cache hit)
+201 http cache chartscii@https://registry.npmjs.org/chartscii/-/chartscii-4.0.3.tgz 0ms (cache hit)
+202 silly tarball no local data for split@https://registry.npmjs.org/split/-/split-1.0.1.tgz. Extracting by manifest.
+203 silly tarball no local data for ansi-regex@https://registry.npmjs.org/ansi-regex/-/ansi-regex-5.0.1.tgz. Extracting by manifest.
+204 silly tarball no local data for is-fullwidth-code-point@https://registry.npmjs.org/is-fullwidth-code-point/-/is-fullwidth-code-point-3.0.0.tgz. Extracting by manifest.
+205 silly tarball no local data for strip-ansi@https://registry.npmjs.org/strip-ansi/-/strip-ansi-6.0.1.tgz. Extracting by manifest.
+206 silly tarball no local data for emoji-regex@https://registry.npmjs.org/emoji-regex/-/emoji-regex-8.0.0.tgz. Extracting by manifest.
+207 silly tarball no local data for mute-stream@https://registry.npmjs.org/mute-stream/-/mute-stream-0.0.8.tgz. Extracting by manifest.
+208 silly tarball no local data for sisteransi@https://registry.npmjs.org/sisteransi/-/sisteransi-1.0.5.tgz. Extracting by manifest.
+209 silly tarball no local data for @colors/colors@https://registry.npmjs.org/@colors/colors/-/colors-1.5.0.tgz. Extracting by manifest.
+210 silly tarball no local data for kleur@https://registry.npmjs.org/kleur/-/kleur-3.0.3.tgz. Extracting by manifest.
+211 silly tarball no local data for string-width@https://registry.npmjs.org/string-width/-/string-width-4.2.3.tgz. Extracting by manifest.
+212 silly tarball no local data for styl3@https://registry.npmjs.org/styl3/-/styl3-3.1.1.tgz. Extracting by manifest.
+213 silly tarball no local data for xbytes@https://registry.npmjs.org/xbytes/-/xbytes-1.9.1.tgz. Extracting by manifest.
+214 silly tarball no local data for url-parse-as-address@https://registry.npmjs.org/url-parse-as-address/-/url-parse-as-address-1.0.0.tgz. Extracting by manifest.
+215 silly tarball no local data for surge-stream@https://registry.npmjs.org/surge-stream/-/surge-stream-0.36.0.tgz. Extracting by manifest.
+216 silly tarball no local data for surge-ignore@https://registry.npmjs.org/surge-ignore/-/surge-ignore-0.3.0.tgz. Extracting by manifest.
+217 silly tarball no local data for read@https://registry.npmjs.org/read/-/read-1.0.5.tgz. Extracting by manifest.
+218 silly tarball no local data for surge-sdk@https://registry.npmjs.org/surge-sdk/-/surge-sdk-0.36.0.tgz. Extracting by manifest.
+219 silly tarball no local data for prompts@https://registry.npmjs.org/prompts/-/prompts-2.4.2.tgz. Extracting by manifest.
+220 silly tarball no local data for progress@https://registry.npmjs.org/progress/-/progress-2.0.3.tgz. Extracting by manifest.
+221 silly tarball no local data for moniker@https://registry.npmjs.org/moniker/-/moniker-0.1.2.tgz. Extracting by manifest.
+222 silly tarball no local data for netrc@https://registry.npmjs.org/netrc/-/netrc-0.1.4.tgz. Extracting by manifest.
+223 silly tarball no local data for minimist@https://registry.npmjs.org/minimist/-/minimist-1.2.8.tgz. Extracting by manifest.
+224 silly tarball no local data for is-domain@https://registry.npmjs.org/is-domain/-/is-domain-0.0.1.tgz. Extracting by manifest.
+225 silly tarball no local data for human-readable-numbers@https://registry.npmjs.org/human-readable-numbers/-/human-readable-numbers-0.9.5.tgz. Extracting by manifest.
+226 silly tarball no local data for ignore@https://registry.npmjs.org/ignore/-/ignore-7.0.9.tgz. Extracting by manifest.
+227 silly tarball no local data for colors@https://registry.npmjs.org/colors/-/colors-1.4.0.tgz. Extracting by manifest.
+228 silly tarball no local data for cli-table3@https://registry.npmjs.org/cli-table3/-/cli-table3-0.6.5.tgz. Extracting by manifest.
+229 silly tarball no local data for ignore@https://registry.npmjs.org/ignore/-/ignore-7.0.5.tgz. Extracting by manifest.
+230 silly tarball no local data for through@https://registry.npmjs.org/through/-/through-2.3.8.tgz. Extracting by manifest.
+231 silly tarball no local data for surge@https://registry.npmjs.org/surge/-/surge-0.58.1.tgz. Extracting by manifest.
+232 silly tarball no local data for chartscii@https://registry.npmjs.org/chartscii/-/chartscii-4.0.3.tgz. Extracting by manifest.
+233 http fetch GET 200 https://registry.npmjs.org/strip-ansi/-/strip-ansi-6.0.1.tgz 300ms (cache miss)
+234 http fetch GET 200 https://registry.npmjs.org/ansi-regex/-/ansi-regex-5.0.1.tgz 316ms (cache miss)
+235 http fetch GET 200 https://registry.npmjs.org/is-fullwidth-code-point/-/is-fullwidth-code-point-3.0.0.tgz 377ms (cache miss)
+236 http fetch GET 200 https://registry.npmjs.org/surge-sdk/-/surge-sdk-0.36.0.tgz 378ms (cache miss)
+237 http fetch GET 200 https://registry.npmjs.org/netrc/-/netrc-0.1.4.tgz 429ms (cache miss)
+238 http fetch GET 200 https://registry.npmjs.org/is-domain/-/is-domain-0.0.1.tgz 429ms (cache miss)
+239 http fetch GET 200 https://registry.npmjs.org/human-readable-numbers/-/human-readable-numbers-0.9.5.tgz 437ms (cache miss)
+240 http fetch GET 200 https://registry.npmjs.org/cli-table3/-/cli-table3-0.6.5.tgz 438ms (cache miss)
+241 http fetch GET 200 https://registry.npmjs.org/sisteransi/-/sisteransi-1.0.5.tgz 449ms (cache miss)
+242 http fetch GET 200 https://registry.npmjs.org/url-parse-as-address/-/url-parse-as-address-1.0.0.tgz 451ms (cache miss)
+243 http fetch GET 200 https://registry.npmjs.org/mute-stream/-/mute-stream-0.0.8.tgz 456ms (cache miss)
+244 http fetch GET 200 https://registry.npmjs.org/kleur/-/kleur-3.0.3.tgz 455ms (cache miss)
+245 http fetch GET 200 https://registry.npmjs.org/surge-ignore/-/surge-ignore-0.3.0.tgz 455ms (cache miss)
+246 http fetch GET 200 https://registry.npmjs.org/progress/-/progress-2.0.3.tgz 462ms (cache miss)
+247 http fetch GET 200 https://registry.npmjs.org/string-width/-/string-width-4.2.3.tgz 475ms (cache miss)
+248 http fetch GET 200 https://registry.npmjs.org/read/-/read-1.0.5.tgz 523ms (cache miss)
+249 http fetch GET 200 https://registry.npmjs.org/split/-/split-1.0.1.tgz 543ms (cache miss)
+250 http fetch GET 200 https://registry.npmjs.org/moniker/-/moniker-0.1.2.tgz 545ms (cache miss)
+251 http fetch GET 200 https://registry.npmjs.org/emoji-regex/-/emoji-regex-8.0.0.tgz 556ms (cache miss)
+252 http fetch GET 200 https://registry.npmjs.org/through/-/through-2.3.8.tgz 603ms (cache miss)
+253 http fetch GET 200 https://registry.npmjs.org/ignore/-/ignore-7.0.5.tgz 620ms (cache miss)
+254 http fetch GET 200 https://registry.npmjs.org/surge-stream/-/surge-stream-0.36.0.tgz 660ms (cache miss)
+255 http fetch GET 200 https://registry.npmjs.org/ignore/-/ignore-7.0.9.tgz 668ms (cache miss)
+256 http fetch GET 200 https://registry.npmjs.org/xbytes/-/xbytes-1.9.1.tgz 701ms (cache miss)
+257 http fetch GET 200 https://registry.npmjs.org/colors/-/colors-1.4.0.tgz 779ms (cache miss)
+258 http fetch GET 200 https://registry.npmjs.org/@colors/colors/-/colors-1.5.0.tgz 788ms (cache miss)
+259 http fetch GET 200 https://registry.npmjs.org/minimist/-/minimist-1.2.8.tgz 783ms (cache miss)
+260 http fetch GET 200 https://registry.npmjs.org/styl3/-/styl3-3.1.1.tgz 824ms (cache miss)
+261 http fetch GET 200 https://registry.npmjs.org/chartscii/-/chartscii-4.0.3.tgz 879ms (cache miss)
+262 http fetch GET 200 https://registry.npmjs.org/prompts/-/prompts-2.4.2.tgz 1281ms (cache miss)
+263 http fetch GET 200 https://registry.npmjs.org/surge/-/surge-0.58.1.tgz 1606ms (cache miss)
+264 silly ADD node_modules/through
+265 silly ADD node_modules/split
+266 silly ADD node_modules/ansi-regex
+267 silly ADD node_modules/strip-ansi
+268 silly ADD node_modules/is-fullwidth-code-point
+269 silly ADD node_modules/emoji-regex
+270 silly ADD node_modules/mute-stream
+271 silly ADD node_modules/sisteransi
+272 silly ADD node_modules/kleur
+273 silly ADD node_modules/string-width
+274 silly ADD node_modules/@colors/colors
+275 silly ADD node_modules/styl3
+276 silly ADD node_modules/xbytes
+277 silly ADD node_modules/url-parse-as-address
+278 silly ADD node_modules/surge-stream
+279 silly ADD node_modules/surge-stream/node_modules/ignore
+280 silly ADD node_modules/surge-sdk
+281 silly ADD node_modules/surge-ignore
+282 silly ADD node_modules/read
+283 silly ADD node_modules/prompts
+284 silly ADD node_modules/progress
+285 silly ADD node_modules/netrc
+286 silly ADD node_modules/moniker
+287 silly ADD node_modules/minimist
+288 silly ADD node_modules/is-domain
+289 silly ADD node_modules/ignore
+290 silly ADD node_modules/human-readable-numbers
+291 silly ADD node_modules/colors
+292 silly ADD node_modules/cli-table3
+293 silly ADD node_modules/chartscii
+294 silly ADD node_modules/surge
+295 verbose cwd C:\pkl\website aspirasi
+296 verbose os Windows_NT 10.0.19045
+297 verbose node v22.14.0
+298 verbose npm  v10.9.2
+299 notice
+299 notice New major version of npm available! 10.9.2 -> 12.2.3
+299 notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+299 notice To update run: npm install -g npm@12.2.3
+299 notice  { force: true, [Symbol(proc-log.meta)]: true }
+300 verbose exit 0
+301 info ok

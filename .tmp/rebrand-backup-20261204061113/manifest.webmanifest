@@ -1,0 +1,32 @@
+{
+  "id": "./",
+  "name": "Aspirasi Siswa WB — Suara untuk Acara Sekolah",
+  "short_name": "Aspirasi WB",
+  "description": "Ruang aspirasi siswa untuk menilai acara sekolah. Satu NIS, satu suara. Hasil langsung terlihat dan data rapi untuk panitia.",
+  "lang": "id",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4efe3",
+  "theme_color": "#111a2b",
+  "categories": [
+    "education",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
