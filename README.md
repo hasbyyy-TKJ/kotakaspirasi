@@ -1,2 +1,2 @@
-# kotakaspirasi
+# kotakaspirasidigital
 kotak aspirasi SMK WIRASABA
